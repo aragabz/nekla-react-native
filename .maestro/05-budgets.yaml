@@ -1,0 +1,17 @@
+# Category budget: add, see it over budget, remove. Only expense categories are offered.
+appId: com.aragabz.pem
+---
+- openLink: personalexpensemanager://budget
+- assertNotVisible: "Salary"
+- tapOn: "Bills"
+- tapOn: "5"
+- tapOn: "0"
+- tapOn: "0"
+- tapOn: "Save"
+- openLink: personalexpensemanager://budgets
+- assertVisible: ".*Over by EGP.400.*"
+- tapOn: ".*Bills.*"
+- scrollUntilVisible:
+    element: "Remove budget"
+- tapOn: "Remove budget"
+- assertVisible: "No category budgets yet"

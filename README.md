@@ -1,56 +1,68 @@
-# Welcome to your Expo app 👋
+# Expense Manager
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A personal expense tracker for iOS and Android, built with Expo and React Native. All data stays on the device; there is no account and no server.
 
-## Get started
+## Features
 
-1. Install dependencies
+- **Transactions:** add, edit and delete expenses and income with a category, note and date.
+- **Repeating transactions:** rent, salary or subscriptions are added again every week, month or year.
+- **Categories:** separate expense and income categories with a custom name, colour and icon.
+- **Budgets:** an overall monthly budget and a monthly limit per expense category.
+- **Reports:** spending per week, month or year, with earlier periods, a trend chart and a category breakdown.
+- **Notifications:** a daily reminder at a time you choose, and alerts at 80% and 100% of a budget.
+- **Data:** CSV export, plus a full backup to a JSON file and restore from it.
+- **App lock:** Face ID, fingerprint or device passcode when the app opens.
+- **Languages:** English and Arabic (right-to-left), with light and dark themes.
 
-   ```bash
-   npm install
-   ```
+## Requirements
 
-2. Start the app
+- Node.js 20 or newer
+- Xcode (iOS) or Android Studio (Android)
 
-   ```bash
-   npx expo start
-   ```
+The app uses native modules that are not part of Expo Go, so it needs a development build.
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+npx expo run:ios       # or: npx expo run:android
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+That builds and installs the development build and starts the dev server. After the first build, `npx expo start` is enough until a native dependency or `app.json` changes.
 
-### Other setup steps
+The `ios/` and `android/` folders are generated from `app.json` and are not committed. Never edit them by hand; change `app.json` or a config plugin and run the build again.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Checks
 
-## Learn more
+```bash
+npx tsc --noEmit   # typecheck
+npx expo lint      # lint
+npm test           # unit tests (Jest)
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+End-to-end flows for [Maestro](https://maestro.mobile.dev) are in `.maestro/`. With the app installed on a booted simulator or emulator and the dev server running:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+maestro test .maestro
+```
 
-## Join the community
+The flows expect a fresh install in English and start with onboarding.
 
-Join our community of developers creating universal apps.
+## Project layout
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Path | Contents |
+| --- | --- |
+| `src/app/` | Screens (Expo Router). Every file is a route. |
+| `src/components/` | Shared UI components. |
+| `src/db/` | SQLite schema, migrations and queries. |
+| `src/stores/` | Zustand stores: `data` mirrors the database, `settings` holds preferences. |
+| `src/lib/` | Logic without UI: dates, formatting, statistics, repeats, backup, notifications. |
+| `src/i18n/` | English and Arabic strings. Both files must have the same keys. |
+| `src/theme/` | Colours, sizes and fonts. |
+
+## Notes for development
+
+- Amounts are stored as integers in minor units (cents). Only currencies with two decimal places are offered.
+- Database changes go in a new entry at the end of `MIGRATIONS` in `src/db/database.ts`. Never edit an existing entry.
+- Add dependencies with `npx expo install <package>` so the version matches the Expo SDK.
+- The app identifier is `com.aragabz.pem` for both `ios.bundleIdentifier` and `android.package`. It is permanent once the app is published to a store.

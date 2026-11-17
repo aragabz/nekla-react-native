@@ -1,0 +1,61 @@
+# Add an expense and an income with categories, edit, search, filter, delete.
+appId: com.aragabz.pem
+---
+- openLink: personalexpensemanager://add
+- assertVisible: "Add expense"
+- tapOn: "5"
+- tapOn: "0"
+- tapOn: "\\."
+- tapOn: "2"
+- tapOn: "5"
+- assertVisible: "EGP.50.25"
+- tapOn: "Food"
+- tapOn: "Note"
+- inputText: "Lunch"
+- pressKey: Enter
+- tapOn: "Save expense"
+- openLink: personalexpensemanager://activity
+- assertVisible: ".*Lunch.*"
+- assertVisible: ".*EGP.50.25.*"
+# Edit
+- tapOn: ".*Lunch.*"
+- assertVisible: "Edit transaction"
+- tapOn: "Delete last digit"
+- tapOn: "Save changes"
+- assertVisible: ".*EGP.50.20.*"
+# Income has its own categories
+- openLink: personalexpensemanager://add
+- assertVisible: "Add expense"
+- waitForAnimationToEnd
+# "Income" also appears on the screen underneath, so pick the one beside "Expense".
+- tapOn:
+    text: "Income"
+    rightOf: "Expense"
+- waitForAnimationToEnd
+- assertVisible: "Add income"
+- assertNotVisible: "Food"
+- tapOn: "Salary"
+- tapOn: "1"
+- tapOn: "0"
+- tapOn: "0"
+- tapOn: "0"
+- tapOn: "Save income"
+- openLink: personalexpensemanager://activity
+- assertVisible: ".*Salary.*\\+EGP.1,000.00.*"
+# Search and filter
+- tapOn: "Search transactions"
+- inputText: "zzz"
+- assertVisible: "No transactions found"
+- eraseText
+- inputText: "lun"
+- assertVisible: ".*Lunch.*"
+- eraseText
+- pressKey: Enter
+- tapOn: "Income"
+- assertNotVisible: ".*Lunch.*"
+- tapOn: "All"
+# Delete the income
+- tapOn: ".*Salary.*"
+- tapOn: "Delete transaction"
+- tapOn: "Delete"
+- assertNotVisible: ".*Salary.*"

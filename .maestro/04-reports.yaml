@@ -1,0 +1,16 @@
+# Step back and forward through periods; the trend chart is shown.
+appId: com.aragabz.pem
+---
+- openLink: personalexpensemanager://reports
+- assertVisible: "This month"
+- assertVisible: "Spending over time"
+- assertVisible: ".*Bills.*"
+- tapOn: "Previous period"
+- assertNotVisible: "This month"
+- assertVisible: "No spending in this period"
+- tapOn: "Next period"
+- assertVisible: "This month"
+- tapOn: "Year"
+- assertVisible: "This year"
+- tapOn: "Week"
+- assertVisible: "This week"

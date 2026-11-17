@@ -1,0 +1,13 @@
+# Fresh install: language step, currency, monthly budget.
+appId: com.aragabz.pem
+---
+- assertVisible: "Know where your money goes"
+- tapOn: "Get started"
+- assertVisible: "Choose your currency"
+- tapOn: ".*Egyptian Pound.*"
+- tapOn: "Continue"
+- assertVisible: "Set a monthly budget"
+- tapOn: "5,000"
+- tapOn: "Finish"
+- assertVisible: "Spent this month"
+- assertVisible: "No transactions yet"

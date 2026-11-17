@@ -1,0 +1,22 @@
+# A monthly repeat is created with the transaction and can be stopped in Settings.
+appId: com.aragabz.pem
+---
+- openLink: personalexpensemanager://add
+- tapOn: "9"
+- tapOn: "0"
+- tapOn: "0"
+- tapOn: "Bills"
+- tapOn: "Repeat: Never"
+- tapOn: "Monthly"
+- assertVisible: "Repeat: Monthly"
+- tapOn: "Save expense"
+- openLink: personalexpensemanager://settings/recurring
+- assertVisible: ".*Monthly · Next:.*"
+- assertVisible: ".*EGP.900.00.*"
+- tapOn: ".*Monthly · Next:.*"
+- assertVisible: "Stop repeating this transaction?"
+- tapOn: "Stop repeating"
+- assertVisible: "No repeating transactions"
+# The transaction that was already added is kept.
+- openLink: personalexpensemanager://activity
+- assertVisible: ".*Bills.*EGP.900.00.*"
