@@ -1,52 +1,111 @@
 # Expense Manager
 
-A personal expense tracker for iOS and Android, built with Expo and React Native. All data stays on the device; there is no account and no server.
+A private, offline expense tracker for iOS and Android. Log spending in a few taps, set budgets, and see where your money goes. Everything stays on your phone: no account, no server, no tracking.
+
+Built with Expo and React Native, in English and Arabic (right-to-left), with light and dark themes.
+
+<p align="center">
+  <img src="docs/screenshots/dark-home.jpg" width="200" alt="Home screen: spending this month, budget progress, income, amount left to spend and recent transactions" />
+  <img src="docs/screenshots/dark-add.jpg" width="200" alt="Add expense screen with an amount keypad and category picker" />
+  <img src="docs/screenshots/dark-reports.jpg" width="200" alt="Reports screen with total spent, a monthly trend chart and a breakdown by category" />
+  <img src="docs/screenshots/dark-budgets.jpg" width="200" alt="Budgets screen showing the monthly budget and a category that is over its limit" />
+</p>
 
 ## Features
 
-- **Transactions:** add, edit and delete expenses and income with a category, note and date.
+- **Fast entry:** a large keypad, one-tap categories, an optional note and date.
+- **Expenses and income:** edit or delete any transaction, then search and filter the full history.
 - **Repeating transactions:** rent, salary or subscriptions are added again every week, month or year.
-- **Categories:** separate expense and income categories with a custom name, colour and icon.
-- **Budgets:** an overall monthly budget and a monthly limit per expense category.
-- **Reports:** spending per week, month or year, with earlier periods, a trend chart and a category breakdown.
-- **Notifications:** a daily reminder at a time you choose, and alerts at 80% and 100% of a budget.
-- **Data:** CSV export, plus a full backup to a JSON file and restore from it.
-- **App lock:** Face ID, fingerprint or device passcode when the app opens.
-- **Languages:** English and Arabic (right-to-left), with light and dark themes.
+- **Budgets:** one overall monthly budget, plus a limit for each expense category, with a clear warning when you go over.
+- **Reports:** spending per week, month or year, earlier periods, a trend chart and a breakdown by category.
+- **Your own categories:** separate expense and income categories with a custom name, colour and icon.
+- **Reminders and alerts:** a daily reminder at a time you choose, and alerts at 80% and 100% of a budget.
+- **Your data:** CSV export, and a full backup to a JSON file that you can restore later.
+- **App lock:** Face ID, fingerprint or the device passcode when the app opens.
+- **Two languages:** English and Arabic, with a fully mirrored right-to-left layout.
 
-## Requirements
+## Screenshots
+
+### Light theme
+
+<p>
+  <img src="docs/screenshots/light-home.jpg" width="200" alt="Home screen in the light theme" />
+  <img src="docs/screenshots/light-add.jpg" width="200" alt="Add expense screen in the light theme" />
+  <img src="docs/screenshots/light-reports.jpg" width="200" alt="Reports screen in the light theme" />
+</p>
+
+### Arabic (right-to-left)
+
+<p>
+  <img src="docs/screenshots/arabic-home.jpg" width="200" alt="Home screen in Arabic with a mirrored layout" />
+  <img src="docs/screenshots/arabic-add.jpg" width="200" alt="Add expense screen in Arabic" />
+  <img src="docs/screenshots/arabic-activity.jpg" width="200" alt="Activity screen in Arabic with filter chips" />
+</p>
+
+### Onboarding, activity and settings
+
+<p>
+  <img src="docs/screenshots/dark-welcome.jpg" width="200" alt="Welcome screen with language choice" />
+  <img src="docs/screenshots/dark-currency.jpg" width="200" alt="Choose your currency during onboarding" />
+  <img src="docs/screenshots/dark-activity.jpg" width="200" alt="Activity screen with search and filters" />
+</p>
+<p>
+  <img src="docs/screenshots/dark-settings.jpg" width="200" alt="Settings screen" />
+  <img src="docs/screenshots/dark-edit-category.jpg" width="200" alt="Edit category screen with colour and icon choices" />
+</p>
+
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| Framework | [Expo](https://expo.dev) SDK 58, React Native 0.88, React 19, TypeScript |
+| Navigation | Expo Router (file-based routes) |
+| Storage | `expo-sqlite` with versioned migrations |
+| State | Zustand |
+| Translations | i18next and react-i18next |
+| Device features | `expo-notifications`, `expo-local-authentication`, `expo-document-picker`, `expo-sharing` |
+| Tests | Jest unit tests and [Maestro](https://maestro.mobile.dev) end-to-end flows |
+
+### Design choices
+
+- **Local first.** SQLite is the single source of truth, and a Zustand store mirrors it for the UI. Nothing leaves the device unless you export or back up.
+- **Money as integers.** Amounts are stored in minor units (cents), so totals never drift from floating-point rounding.
+- **One primary colour.** `#BFFA00` is only ever used as a fill with dark content on top, which keeps text readable in both themes. All colours come from tokens in `src/theme/tokens.ts`.
+- **Right-to-left built in.** Layouts use start/end instead of left/right, so Arabic mirrors without separate screens. Amounts stay left-to-right with Western digits.
+
+## Getting started
+
+Requirements:
 
 - Node.js 20 or newer
 - Xcode (iOS) or Android Studio (Android)
 
-The app uses native modules that are not part of Expo Go, so it needs a development build.
-
-## Run it
+The app uses native modules that are not part of Expo Go, so it runs as a development build:
 
 ```bash
 npm install
 npx expo run:ios       # or: npx expo run:android
 ```
 
-That builds and installs the development build and starts the dev server. After the first build, `npx expo start` is enough until a native dependency or `app.json` changes.
+That builds and installs the app and starts the dev server. After the first build, `npx expo start` is enough until a native dependency or `app.json` changes.
 
-The `ios/` and `android/` folders are generated from `app.json` and are not committed. Never edit them by hand; change `app.json` or a config plugin and run the build again.
+The `ios/` and `android/` folders are generated from `app.json` and are not committed. Don't edit them by hand; change `app.json` or a config plugin and build again.
 
 ## Checks
 
 ```bash
 npx tsc --noEmit   # typecheck
 npx expo lint      # lint
-npm test           # unit tests (Jest)
+npm test           # unit tests
 ```
 
-End-to-end flows for [Maestro](https://maestro.mobile.dev) are in `.maestro/`. With the app installed on a booted simulator or emulator and the dev server running:
+The Maestro flows in `.maestro/` cover onboarding, transactions, repeating transactions, reports, budgets and settings. With the app installed on a booted simulator or emulator and the dev server running:
 
 ```bash
 maestro test .maestro
 ```
 
-The flows expect a fresh install in English and start with onboarding.
+The flows expect a fresh install in English. They share data, so `.maestro/config.yaml` runs them in order.
 
 ## Project layout
 
@@ -59,10 +118,19 @@ The flows expect a fresh install in English and start with onboarding.
 | `src/lib/` | Logic without UI: dates, formatting, statistics, repeats, backup, notifications. |
 | `src/i18n/` | English and Arabic strings. Both files must have the same keys. |
 | `src/theme/` | Colours, sizes and fonts. |
+| `docs/screenshots/` | The images in this README. |
 
-## Notes for development
+## Contributing
 
-- Amounts are stored as integers in minor units (cents). Only currencies with two decimal places are offered.
-- Database changes go in a new entry at the end of `MIGRATIONS` in `src/db/database.ts`. Never edit an existing entry.
+Issues and pull requests are welcome. Before opening a pull request, please run the checks above.
+
 - Add dependencies with `npx expo install <package>` so the version matches the Expo SDK.
-- The app identifier is `com.aragabz.pem` for both `ios.bundleIdentifier` and `android.package`. It is permanent once the app is published to a store.
+- Database changes go in a new entry at the end of `MIGRATIONS` in `src/db/database.ts`. Never edit an existing entry.
+- Every new piece of text needs an entry in both `src/i18n/locales/en.json` and `ar.json`.
+- Use colours from `src/theme/tokens.ts`, never hardcoded values.
+
+The app identifier is `com.aragabz.pem` for both iOS and Android. If you publish your own build, change it in `app.json`.
+
+## License
+
+[MIT](LICENSE) © 2026 Ahmed Ragab
