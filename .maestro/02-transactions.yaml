@@ -1,29 +1,36 @@
-# Add an expense and an income with categories, edit, search, filter, delete.
-appId: com.aragabz.pem
+# Expense and income with categories and accounts, detail, edit, search, filter, delete.
+appId: com.aragabz.neklarn
 ---
 - openLink: personalexpensemanager://add
 - assertVisible: "Add expense"
 - tapOn: "5"
 - tapOn: "0"
-- tapOn: "\\."
+- tapOn: "Decimal point"
 - tapOn: "2"
 - tapOn: "5"
 - assertVisible: "EGP.50.25"
 - tapOn: "Food"
-- tapOn: "Note"
+- assertVisible: "Paid from"
+- tapOn: "Bank card"
+- tapOn: "Add a note"
 - inputText: "Lunch"
-- pressKey: Enter
+- hideKeyboard
 - tapOn: "Save expense"
 - openLink: personalexpensemanager://activity
-- assertVisible: ".*Lunch.*"
+- assertVisible: "Transactions"
+- assertVisible: ".*Food · Bank card.*"
 - assertVisible: ".*EGP.50.25.*"
-# Edit
-- tapOn: ".*Lunch.*"
+# Detail, then edit
+- tapOn: "Lunch"
+- assertVisible: "Transaction"
+- assertVisible: "Bank card"
+- tapOn: "Edit"
 - assertVisible: "Edit transaction"
 - tapOn: "Delete last digit"
 - tapOn: "Save changes"
 - assertVisible: ".*EGP.50.20.*"
-# Income has its own categories
+- back
+# Income has its own categories and is "Received in" an account
 - openLink: personalexpensemanager://add
 - assertVisible: "Add expense"
 - waitForAnimationToEnd
@@ -33,6 +40,7 @@ appId: com.aragabz.pem
     rightOf: "Expense"
 - waitForAnimationToEnd
 - assertVisible: "Add income"
+- assertVisible: "Received in"
 - assertNotVisible: "Food"
 - tapOn: "Salary"
 - tapOn: "1"
@@ -41,21 +49,26 @@ appId: com.aragabz.pem
 - tapOn: "0"
 - tapOn: "Save income"
 - openLink: personalexpensemanager://activity
-- assertVisible: ".*Salary.*\\+EGP.1,000.00.*"
+- assertVisible: ".*\\+EGP.1,000.*"
 # Search and filter
-- tapOn: "Search transactions"
+- tapOn: "Search"
 - inputText: "zzz"
-- assertVisible: "No transactions found"
-- eraseText
+- assertVisible: "No matching transactions"
+- eraseText: 3
 - inputText: "lun"
-- assertVisible: ".*Lunch.*"
-- eraseText
-- pressKey: Enter
+- assertVisible: "Lunch"
+- assertNotVisible: "Salary"
+- eraseText: 3
+- hideKeyboard
 - tapOn: "Income"
-- assertNotVisible: ".*Lunch.*"
+- assertNotVisible: "Lunch"
 - tapOn: "All"
 # Delete the income
-- tapOn: ".*Salary.*"
+- tapOn: "Salary"
 - tapOn: "Delete transaction"
-- tapOn: "Delete"
-- assertNotVisible: ".*Salary.*"
+- assertVisible: "Delete this transaction?"
+- tapOn:
+    text: "Delete transaction"
+    below: "Delete this transaction?"
+- assertNotVisible: "Salary"
+- assertVisible: "Lunch"

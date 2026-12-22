@@ -60,8 +60,31 @@ export const palettes: Record<ThemeName, Palette> = {
   },
 };
 
-export const CATEGORY_COLOR_KEYS = ['food', 'groceries', 'transport', 'bills', 'fun', 'rent'] as const;
+/** Category colours from the design canvas. "other" is the neutral grey for spending without a category. */
+export const CATEGORY_COLOR_KEYS = [
+  'food',
+  'groceries',
+  'transport',
+  'bills',
+  'phone',
+  'health',
+  'education',
+  'entertainment',
+  'rent',
+  'gameya',
+  'charity',
+  'salary',
+  'other',
+] as const;
 export type CategoryColorKey = (typeof CATEGORY_COLOR_KEYS)[number];
+
+/**
+ * Colours offered when editing a category. "other" grey is reserved for "no category", and "salary" is left out
+ * because in the light theme it is the same green as "charity" (a category already using it still shows it).
+ */
+export const CATEGORY_COLOR_CHOICES: readonly CategoryColorKey[] = CATEGORY_COLOR_KEYS.filter(
+  (key) => key !== 'other' && key !== 'salary',
+);
 
 export const categoryColors: Record<ThemeName, Record<CategoryColorKey, string>> = {
   dark: {
@@ -69,16 +92,30 @@ export const categoryColors: Record<ThemeName, Record<CategoryColorKey, string>>
     groceries: '#5FD4D6',
     transport: '#7DB8FF',
     bills: '#F5D76E',
-    fun: '#C9A2FF',
+    phone: '#8FE3A8',
+    health: '#FF8F8F',
+    education: '#A8C5FF',
+    entertainment: '#C9A2FF',
     rent: '#FF9BB0',
+    gameya: '#F0A6E0',
+    charity: '#B8D97A',
+    salary: '#C6F56B',
+    other: '#A3AEBB',
   },
   light: {
     food: '#C2540A',
     groceries: '#0E7C86',
     transport: '#1D62C4',
     bills: '#8A6A00',
-    fun: '#7440C9',
+    phone: '#1E7F45',
+    health: '#B42318',
+    education: '#3A56C5',
+    entertainment: '#7440C9',
     rent: '#C02B55',
+    gameya: '#A21CAF',
+    charity: '#4D7C0F',
+    salary: '#4D7C0F',
+    other: '#55616E',
   },
 };
 

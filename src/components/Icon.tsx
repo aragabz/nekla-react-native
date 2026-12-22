@@ -156,6 +156,60 @@ const icons = {
       <Circle cx="8.5" cy="8.5" r="1.2" />
     </>
   ),
+  edit: (
+    <>
+      <Path d="M4 20h4L19 9l-4-4L4 16z" />
+      <Path d="m13.5 6.5 4 4" />
+    </>
+  ),
+  transfer: (
+    <>
+      <Path d="M7 7h13l-3-3" />
+      <Path d="M17 17H4l3 3" />
+    </>
+  ),
+  swap: (
+    <>
+      <Path d="M8 4v16M8 20l-4-4M8 4l4 4" />
+      <Path d="M16 20V4M16 4l4 4M16 20l-4-4" />
+    </>
+  ),
+  archive: (
+    <>
+      <Rect x="4" y="5" width="16" height="4" rx="1" />
+      <Path d="M5 9v10h14V9" />
+      <Line x1="10" y1="13" x2="14" y2="13" />
+    </>
+  ),
+  chevronDown: <Path d="m6 9 6 6 6-6" />,
+  trendUp: <Path d="M12 19V5M6 11l6-6 6 6" />,
+  trendDown: <Path d="M12 5v14M6 13l6 6 6-6" />,
+  fingerprint: (
+    <Path d="M12 11v4M8.5 8.5a5 5 0 0 1 8.5 3.5v2M7 12v1a5 5 0 0 0 1 3M12 7a5 5 0 0 0-5 5M17 16.5a8 8 0 0 1-1.5 3M5 9a8 8 0 0 1 14 1" />
+  ),
+  // Account types
+  cash: (
+    <>
+      <Rect x="3" y="7" width="18" height="10" rx="1.5" />
+      <Circle cx="12" cy="12" r="1.6" />
+      <Line x1="6" y1="10" x2="6" y2="14" />
+      <Line x1="18" y1="10" x2="18" y2="14" />
+    </>
+  ),
+  bankCard: (
+    <>
+      <Rect x="3" y="6" width="18" height="12" rx="2" />
+      <Line x1="3" y1="10" x2="21" y2="10" />
+      <Line x1="7" y1="15" x2="10" y2="15" />
+    </>
+  ),
+  instapay: <Path d="M13 3 5 14h6l-1 7 8-11h-6z" />,
+  wallet: (
+    <>
+      <Rect x="7" y="3" width="10" height="18" rx="2" />
+      <Line x1="11" y1="18" x2="13" y2="18" />
+    </>
+  ),
   // Category icons
   food: (
     <>
@@ -189,7 +243,7 @@ const icons = {
       <Line x1="9" y1="12" x2="15" y2="12" />
     </>
   ),
-  fun: (
+  entertainment: (
     <>
       <Rect x="3" y="8" width="18" height="10" rx="5" />
       <Line x1="8" y1="11" x2="8" y2="15" />
@@ -256,6 +310,32 @@ const icons = {
       <Line x1="11" y1="17.5" x2="13" y2="17.5" />
     </>
   ),
+  gameya: (
+    <>
+      <Path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" />
+      <Path d="M18 3v4h-4M6 21v-4h4" />
+    </>
+  ),
+  charity: <Path d="M12 20s-6-3.8-6-8.5A3.5 3.5 0 0 1 12 9.2a3.5 3.5 0 0 1 6 2.3C18 16.2 12 20 12 20z" />,
+  salary: (
+    <>
+      <Line x1="12" y1="4" x2="12" y2="18" />
+      <Path d="m6 12 6 6 6-6" />
+    </>
+  ),
+  freelance: (
+    <>
+      <Rect x="4" y="6" width="16" height="10" rx="1.5" />
+      <Line x1="2" y1="19" x2="22" y2="19" />
+    </>
+  ),
+  other: (
+    <>
+      <Circle cx="6" cy="12" r="0.8" />
+      <Circle cx="12" cy="12" r="0.8" />
+      <Circle cx="18" cy="12" r="0.8" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof icons;
@@ -266,22 +346,27 @@ export const CATEGORY_ICONS = [
   'groceries',
   'transport',
   'bills',
-  'fun',
-  'rent',
+  'phone',
   'health',
-  'shopping',
-  'gift',
   'education',
+  'entertainment',
+  'rent',
+  'gameya',
+  'charity',
+  'salary',
+  'freelance',
+  'gift',
+  'shopping',
   'travel',
   'coffee',
   'work',
-  'phone',
   'tag',
+  'other',
 ] as const satisfies readonly IconName[];
 export type CategoryIconName = (typeof CATEGORY_ICONS)[number];
 
 /** Icons that point in a direction and must flip in right-to-left layouts. */
-const DIRECTIONAL: IconName[] = ['back', 'chevron'];
+const DIRECTIONAL: IconName[] = ['back', 'chevron', 'transfer'];
 
 type IconProps = {
   name: IconName;

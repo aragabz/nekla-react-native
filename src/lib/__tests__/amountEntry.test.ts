@@ -1,4 +1,4 @@
-import { entryToMinor, minorToEntry, pressKey, type KeypadKey } from '../amountEntry';
+import { digitsOnly, entryToMinor, minorToEntry, pressKey, sanitizeEntry, type KeypadKey } from '../amountEntry';
 
 function type(keys: string): string {
   return keys.split('').reduce((entry, key) => pressKey(entry, (key === '<' ? 'delete' : key) as KeypadKey), '');
@@ -43,5 +43,19 @@ describe('entryToMinor / minorToEntry', () => {
   ])('%p becomes %p', (minor, entry) => {
     expect(minorToEntry(minor)).toBe(entry);
     expect(entryToMinor(minorToEntry(minor))).toBe(minor);
+  });
+});
+
+describe('signed and typed entries', () => {
+  it('reads a leading minus', () => {
+    expect(entryToMinor('-12.5')).toBe(-1250);
+    expect(minorToEntry(-1250)).toBe('-12.5');
+  });
+  it('sanitizes typed text, with a minus only when allowed', () => {
+    expect(sanitizeEntry('-١٢٣٫٥', { allowNegative: true })).toBe('-123.5');
+    expect(sanitizeEntry('-50')).toBe('50');
+  });
+  it('keeps only digits for the last 4 digits', () => {
+    expect(digitsOnly('٠١ 2-3')).toBe('0123');
   });
 });

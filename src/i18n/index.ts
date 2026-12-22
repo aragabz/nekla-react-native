@@ -8,6 +8,7 @@ import { useSettings, type Language } from '@/stores/settings';
 
 import ar from './locales/ar.json';
 import en from './locales/en.json';
+import { ensurePluralRules } from './pluralRules';
 
 export const resources = { en: { translation: en }, ar: { translation: ar } } as const;
 
@@ -50,6 +51,7 @@ async function reloadForDirection(language: Language): Promise<void> {
 /** Call once at startup, before the first render. */
 export function initI18n(): void {
   const language = useSettings.getState().language;
+  ensurePluralRules();
   if (!i18n.isInitialized) {
     void i18n.use(initReactI18next).init({
       resources,

@@ -81,6 +81,26 @@ export function shiftedRange(
   return periodRange(period, anchor);
 }
 
+/** [start, end) of a calendar month; `month` is 0-based. */
+export function monthRange(year: number, month: number): { start: number; end: number } {
+  return { start: new Date(year, month, 1).getTime(), end: new Date(year, month + 1, 1).getTime() };
+}
+
+/**
+ * The year-so-far span one year back: 1 January last year up to the same moment last year.
+ * A 29 February ends on 28 February.
+ */
+export function sameSpanLastYear(now: number = Date.now()): { start: number; end: number } {
+  const today = new Date(now);
+  const year = today.getFullYear() - 1;
+  const end = new Date(today);
+  end.setDate(1);
+  end.setFullYear(year);
+  const lastDay = new Date(year, today.getMonth() + 1, 0).getDate();
+  end.setDate(Math.min(today.getDate(), lastDay));
+  return { start: new Date(year, 0, 1).getTime(), end: end.getTime() };
+}
+
 function pad(value: number): string {
   return String(value).padStart(2, '0');
 }
@@ -112,6 +132,31 @@ export function useDateFormat() {
         const from =
           first.getMonth() === last.getMonth() ? String(first.getDate()) : `${first.getDate()} ${month(first)}`;
         return t('dates.range', { from, to: `${last.getDate()} ${month(last)}` });
+      },
+      /** "November" */
+      monthName(value: Date | number): string {
+        return month(new Date(value));
+      },
+      /** "12 November" */
+      dayMonth(value: Date | number): string {
+        const date = new Date(value);
+        return t('dates.dayMonth', { day: date.getDate(), month: month(date) });
+      },
+      /** "12 November 2026", for a date read out of context. */
+      fullDate(value: Date | number): string {
+        const date = new Date(value);
+        return t('dates.dayMonthYear', { day: date.getDate(), month: month(date), year: date.getFullYear() });
+      },
+      /** "Today", "Yesterday" or "12 November" (with the year when it is not this year), for row details. */
+      relativeDay(value: Date | number): string {
+        const date = new Date(value);
+        const now = new Date();
+        const diff = dayDifference(date, now);
+        if (diff === 0) return t('dates.today');
+        if (diff === 1) return t('dates.yesterday');
+        return date.getFullYear() === now.getFullYear()
+          ? t('dates.dayMonth', { day: date.getDate(), month: month(date) })
+          : t('dates.dayMonthYear', { day: date.getDate(), month: month(date), year: date.getFullYear() });
       },
       /** "Nov" in English; Arabic month names are not abbreviated. */
       monthShort(value: Date | number): string {

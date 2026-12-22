@@ -1,15 +1,17 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AmountText } from '@/components/AmountText';
 import { Card } from '@/components/Card';
 import { CategoryChip } from '@/components/CategoryChip';
+import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { Header } from '@/components/Header';
 import { ListRow } from '@/components/ListRow';
 import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
 import type { Recurring } from '@/db/types';
-import { useCategoryName } from '@/lib/categories';
+import { useAccountName, useCategoryName } from '@/lib/categories';
 import { useDateFormat } from '@/lib/dates';
 import { nextOccurrence } from '@/lib/recurring';
 import { useData } from '@/stores/data';
@@ -19,15 +21,22 @@ export default function RecurringSettings() {
   const { t } = useTranslation();
   const format = useDateFormat();
   const categoryName = useCategoryName();
-  const rules = useData((s) => s.recurring);
+  const accountName = useAccountName();
+  const recurring = useData((s) => s.recurring);
   const categories = useData((s) => s.categories);
+  const accounts = useData((s) => s.accounts);
   const removeRecurring = useData((s) => s.removeRecurring);
+  const [stopping, setStopping] = useState<Recurring | null>(null);
 
-  const confirmStop = (rule: Recurring) => {
-    Alert.alert(t('recurring.stopTitle'), t('recurring.stopBody'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('recurring.stop'), style: 'destructive', onPress: () => removeRecurring(rule.id) },
-    ]);
+  // The one coming up soonest first.
+  const rules = recurring
+    .map((rule) => ({ rule, next: nextOccurrence(rule) }))
+    .sort((a, b) => a.next - b.next);
+
+  const title = (rule: Recurring) => {
+    const category = categories.find((c) => c.id === rule.categoryId);
+    const kind = rule.type === 'income' && !category ? t('add.income') : categoryName(category);
+    return rule.note.trim() || kind;
   };
 
   return (
@@ -43,27 +52,27 @@ export default function RecurringSettings() {
       ) : (
         <>
           <Card padding={0} style={styles.card}>
-            {rules.map((rule) => {
+            {rules.map(({ rule, next }) => {
               const category = categories.find((c) => c.id === rule.categoryId);
               const isIncome = rule.type === 'income';
-              const kind = isIncome && !category ? t('add.income') : categoryName(category);
+              const account = accounts.find((a) => a.id === rule.accountId);
               return (
                 <ListRow
                   key={rule.id}
-                  onPress={() => confirmStop(rule)}
+                  onPress={() => setStopping(rule)}
                   leading={
                     category ? (
                       <CategoryChip color={category.color} icon={category.icon} />
                     ) : (
-                      <CategoryChip color={isIncome ? 'income' : 'none'} icon={isIncome ? 'coins' : 'tag'} />
+                      <CategoryChip color={isIncome ? 'income' : 'none'} icon={isIncome ? 'coins' : 'other'} />
                     )
                   }
-                  title={rule.note.trim() || kind}
-                  subtitle={t('recurring.next', {
+                  title={title(rule)}
+                  subtitle={`${t('recurring.next', {
                     frequency: t(`recurring.${rule.frequency}`),
-                    date: format.shortDate(nextOccurrence(rule)),
-                  })}
-                  trailing={<AmountText amount={rule.amount} income={isIncome} decimals="always" />}
+                    date: format.shortDate(next),
+                  })} · ${accountName(account)}`}
+                  trailing={<AmountText amount={rule.amount} income={isIncome} sign={isIncome ? 'always' : 'none'} />}
                 />
               );
             })}
@@ -75,6 +84,22 @@ export default function RecurringSettings() {
           </View>
         </>
       )}
+
+      <ConfirmSheet
+        visible={stopping != null}
+        title={t('recurring.stopTitle')}
+        body={stopping ? t('recurring.stopBody', { name: title(stopping) }) : ''}
+        onClose={() => setStopping(null)}
+        actions={[
+          {
+            label: t('recurring.stop'),
+            variant: 'danger',
+            onPress: () => {
+              if (stopping) removeRecurring(stopping.id);
+            },
+          },
+        ]}
+      />
     </Screen>
   );
 }

@@ -1,4 +1,4 @@
-# The flows build on each other's data, so they must run in this order.
+# The flows build on each other's data, so they must run in this order, starting from a fresh install.
 executionOrder:
   continueOnFailure: false
   flowsOrder:
@@ -7,4 +7,5 @@ executionOrder:
     - 03-recurring
     - 04-reports
     - 05-budgets
-    - 06-settings
+    - 06-accounts
+    - 07-settings

@@ -12,30 +12,43 @@ import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { Txt } from '@/components/Txt';
 import { changeLanguage } from '@/i18n';
-import { formatNumber, toMinor } from '@/lib/format';
+import { toMinor, useFormatter } from '@/lib/format';
 import { useData } from '@/stores/data';
-import { CURRENCIES, useSettings, type Currency, type Language } from '@/stores/settings';
+import { CURRENCIES, suggestedCurrency, useSettings, type Currency, type Language } from '@/stores/settings';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 
 const TOTAL_STEPS = 3;
-const BUDGET_STEP = 100;
-const BUDGET_PRESETS = [1000, 2000, 3000, 5000];
-const DEFAULT_BUDGET = 2000;
-const MAX_BUDGET = 9_999_900;
+const MAX_BUDGET = 9_999_999;
+
+/** Budget presets follow the currency: Egyptian pounds need bigger numbers than euros or dollars. */
+function budgetPreset(currency: Currency | null) {
+  return currency === 'EGP'
+    ? { step: 500, presets: [10_000, 15_000, 18_000, 25_000], initial: 18_000 }
+    : { step: 100, presets: [1_000, 1_500, 2_000, 3_000], initial: 2_000 };
+}
 
 export default function Onboarding() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const f = useFormatter();
   const language = useSettings((s) => s.language);
   const setCurrency = useSettings((s) => s.setCurrency);
   const completeOnboarding = useSettings((s) => s.completeOnboarding);
   const setOverallBudget = useData((s) => s.setOverallBudget);
 
   const [step, setStep] = useState(1);
-  // Nothing is preselected: the user must make a choice.
-  const [currency, setLocalCurrency] = useState<Currency | null>(null);
-  const [budget, setBudget] = useState(DEFAULT_BUDGET);
+  // The region's currency is suggested; the user can pick another.
+  const [suggested] = useState(() => suggestedCurrency());
+  const [currency, setLocalCurrency] = useState<Currency>(suggested);
+  const [budget, setBudget] = useState(() => budgetPreset(suggested).initial);
+  const preset = budgetPreset(currency);
+
+  const chooseCurrency = (code: Currency) => {
+    setLocalCurrency(code);
+    // The suggested amount moves with the currency until the user reaches the budget step.
+    setBudget(budgetPreset(code).initial);
+  };
 
   const finish = (withBudget: boolean) => {
     if (withBudget) setOverallBudget(toMinor(budget));
@@ -48,9 +61,7 @@ export default function Onboarding() {
     ) : step === 2 ? (
       <Button
         label={t('common.continue')}
-        disabled={currency == null}
         onPress={() => {
-          if (currency == null) return;
           setCurrency(currency);
           setStep(3);
         }}
@@ -111,7 +122,7 @@ export default function Onboarding() {
       {step === 2 ? (
         <View style={styles.step}>
           <Txt variant="title">{t('onboarding.currencyTitle')}</Txt>
-          <Txt color="muted">{t('onboarding.currencyBody')}</Txt>
+          <Txt color="muted">{t('onboarding.currencyBody', { currency: suggested })}</Txt>
           <View style={styles.list} accessibilityRole="radiogroup">
             {CURRENCIES.map((code) => (
               <RadioRow
@@ -119,7 +130,7 @@ export default function Onboarding() {
                 title={code}
                 subtitle={t(`currencies.${code}`)}
                 selected={currency === code}
-                onPress={() => setLocalCurrency(code)}
+                onPress={() => chooseCurrency(code)}
               />
             ))}
           </View>
@@ -133,25 +144,25 @@ export default function Onboarding() {
           <View style={styles.stepper}>
             <IconButton
               icon="minus"
-              label={t('onboarding.decrease')}
+              label={t('onboarding.decrease', { amount: f.money(toMinor(preset.step)) })}
               disabled={budget <= 0}
-              onPress={() => setBudget(Math.max(0, budget - BUDGET_STEP))}
+              onPress={() => setBudget(Math.max(0, budget - preset.step))}
             />
             <AmountText amount={toMinor(budget)} size="hero" style={styles.stepperAmount} />
             <IconButton
               icon="plus"
-              label={t('onboarding.increase')}
+              label={t('onboarding.increase', { amount: f.money(toMinor(preset.step)) })}
               disabled={budget >= MAX_BUDGET}
-              onPress={() => setBudget(Math.min(MAX_BUDGET, budget + BUDGET_STEP))}
+              onPress={() => setBudget(Math.min(MAX_BUDGET, budget + preset.step))}
             />
           </View>
           <View style={styles.presets}>
-            {BUDGET_PRESETS.map((preset) => (
+            {preset.presets.map((value) => (
               <Chip
-                key={preset}
-                label={formatNumber(toMinor(preset))}
-                selected={budget === preset}
-                onPress={() => setBudget(preset)}
+                key={value}
+                label={f.number(toMinor(value))}
+                selected={budget === value}
+                onPress={() => setBudget(value)}
               />
             ))}
           </View>

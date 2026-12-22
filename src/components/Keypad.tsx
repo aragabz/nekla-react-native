@@ -1,9 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { KeypadKey } from '@/lib/amountEntry';
-import { formatEntry } from '@/lib/format';
-import { useSettings } from '@/stores/settings';
-import { numberFont } from '@/theme/fonts';
+import { useFormatter } from '@/lib/format';
+import { numberFont, textFont } from '@/theme/fonts';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 
@@ -20,10 +19,12 @@ type KeypadProps = {
   onKey: (key: KeypadKey) => void;
   /** Accessibility label for the backspace key. */
   deleteLabel: string;
+  /** Accessibility label for the decimal point key. */
+  pointLabel?: string;
 };
 
 /** Number pad for amounts. Always left-to-right with Western digits, in both languages. */
-export function Keypad({ onKey, deleteLabel }: KeypadProps) {
+export function Keypad({ onKey, deleteLabel, pointLabel }: KeypadProps) {
   const { colors } = useTheme();
   return (
     <View style={styles.pad}>
@@ -33,7 +34,7 @@ export function Keypad({ onKey, deleteLabel }: KeypadProps) {
             <Pressable
               key={key}
               accessibilityRole="button"
-              accessibilityLabel={key === 'delete' ? deleteLabel : key}
+              accessibilityLabel={key === 'delete' ? deleteLabel : key === '.' ? (pointLabel ?? key) : key}
               onPress={() => onKey(key)}
               style={({ pressed }) => [
                 styles.key,
@@ -60,7 +61,8 @@ type AmountEntryProps = {
 /** The amount being typed, shown large. Muted while it is still empty. */
 export function AmountEntry({ entry }: AmountEntryProps) {
   const { colors } = useTheme();
-  const currency = useSettings((s) => s.currency);
+  const f = useFormatter();
+  const empty = entry === '' || entry === '-';
   return (
     <Text
       numberOfLines={1}
@@ -68,9 +70,13 @@ export function AmountEntry({ entry }: AmountEntryProps) {
       accessibilityLiveRegion="polite"
       style={[
         styles.entry,
-        { color: entry === '' ? colors.muted : colors.text, fontFamily: numberFont('bold') },
+        {
+          color: empty ? colors.muted : colors.text,
+          fontFamily: f.usesArabicDigits ? textFont('ar', 'bold') : numberFont('bold'),
+        },
       ]}>
-      {formatEntry(entry, currency)}
+      {/* The currency label comes first in both languages, as Nekla draws large amounts. */}
+      {`${f.label}\u00a0${entry.startsWith('-') ? '\u2212' : ''}${f.entry(entry.replace('-', ''))}`}
     </Text>
   );
 }

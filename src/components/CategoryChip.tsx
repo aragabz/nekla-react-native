@@ -20,7 +20,7 @@ type CategoryChipProps = {
 export function CategoryChip({ color, icon, selected = false }: CategoryChipProps) {
   const { colors, category } = useTheme();
   const filled = selected || color === 'income';
-  const tint = filled ? colors.onAccent : color === 'none' ? colors.muted : category[color];
+  const tint = filled ? colors.onAccent : category[color === 'none' ? 'other' : color];
   return (
     <View style={[styles.chip, { backgroundColor: filled ? colors.accent : withAlpha(tint, 0.16) }]}>
       <Icon name={icon} color={tint} size={22} />

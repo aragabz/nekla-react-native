@@ -1,0 +1,53 @@
+# A new account named after its type, a transfer with a fee, deleting it, and archiving the account.
+appId: com.aragabz.neklarn
+---
+- openLink: personalexpensemanager://accounts
+- assertVisible: "Total balance"
+- assertVisible: "Across 4 accounts"
+- tapOn: "Add account"
+- assertVisible: "New account"
+- tapOn: "Mobile wallet"
+- assertVisible: "Mobile wallet 2"
+- scrollUntilVisible:
+    element: "Add account"
+    direction: DOWN
+- tapOn:
+    text: "Add account"
+    index: 0
+- assertVisible: "Across 5 accounts"
+# Transfer: Cash to Bank card, with a fee
+- tapOn: "Transfer between accounts"
+- assertVisible: "Transfer"
+- tapOn: "1,000"
+- assertVisible: ".*more than the balance of Cash.*"
+- tapOn: "Transfer fee (optional)"
+- inputText: "10"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "After the transfer"
+- tapOn:
+    text: "Transfer"
+    index: -1
+- assertVisible: "Recent transfers"
+- assertVisible: ".*Cash → Bank card.*"
+- assertVisible: ".*Fee .*EGP.10.*"
+# The fee is a Bills expense that only the transfer can change.
+- openLink: personalexpensemanager://activity
+- tapOn: ".*Bills · Cash.*"
+- assertVisible: ".*fee of a transfer.*"
+- tapOn: "Open transfer"
+- assertVisible: "Edit transfer"
+- tapOn: "Delete transfer"
+- assertVisible: "Delete this transfer?"
+- tapOn:
+    text: "Delete transfer"
+    below: "Delete this transfer?"
+- openLink: personalexpensemanager://accounts
+- assertNotVisible: "Recent transfers"
+# Archive the new account
+- tapOn: "Mobile wallet 2"
+- scrollUntilVisible:
+    element: "Archive account"
+- tapOn: "Archive account"
+- assertVisible: "Archived"
+- assertVisible: "Across 4 accounts"

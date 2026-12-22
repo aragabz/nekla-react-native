@@ -13,16 +13,18 @@ Built with Expo and React Native, in English and Arabic (right-to-left), with li
 
 ## Features
 
-- **Fast entry:** a large keypad, one-tap categories, an optional note and date.
-- **Expenses and income:** edit or delete any transaction, then search and filter the full history.
+- **Fast entry:** a large keypad, one-tap categories, the account it was paid from, an optional note and date.
+- **Accounts:** cash, bank cards, InstaPay and mobile wallets, each with its own balance. Archive old ones, or leave savings out of the total.
+- **Transfers:** move money between accounts. A transfer fee is saved as a Bills expense.
+- **Expenses and income:** a detail page for every transaction, then month-by-month history with search (Arabic spelling variants included), a category filter and daily totals.
 - **Repeating transactions:** rent, salary or subscriptions are added again every week, month or year.
-- **Budgets:** one overall monthly budget, plus a limit for each expense category, with a clear warning when you go over.
-- **Reports:** spending per week, month or year, earlier periods, a trend chart and a breakdown by category.
+- **Budgets:** one overall monthly budget, plus a limit for each expense category, with alerts you can turn off per budget.
+- **Reports:** spending per week, month or year compared with the period before, a trend chart, a breakdown by category, a Year in review, and a PDF report.
 - **Your own categories:** separate expense and income categories with a custom name, colour and icon.
-- **Reminders and alerts:** a daily reminder at a time you choose, and alerts at 80% and 100% of a budget.
-- **Your data:** CSV export, and a full backup to a JSON file that you can restore later.
+- **Reminders and alerts:** a daily reminder at a time you choose (skipped on days you already logged something), and alerts at 80% and 100% of a budget, once a month each.
+- **Your data:** CSV export, a full backup to a JSON file that you can restore later, and Delete all data.
 - **App lock:** Face ID, fingerprint or the device passcode when the app opens.
-- **Two languages:** English and Arabic, with a fully mirrored right-to-left layout.
+- **Two languages:** English and Arabic, with a fully mirrored right-to-left layout and optional Arabic-Indic digits.
 
 ## Screenshots
 
@@ -71,7 +73,7 @@ Built with Expo and React Native, in English and Arabic (right-to-left), with li
 - **Local first.** SQLite is the single source of truth, and a Zustand store mirrors it for the UI. Nothing leaves the device unless you export or back up.
 - **Money as integers.** Amounts are stored in minor units (cents), so totals never drift from floating-point rounding.
 - **One primary colour.** `#BFFA00` is only ever used as a fill with dark content on top, which keeps text readable in both themes. All colours come from tokens in `src/theme/tokens.ts`.
-- **Right-to-left built in.** Layouts use start/end instead of left/right, so Arabic mirrors without separate screens. Amounts stay left-to-right with Western digits.
+- **Right-to-left built in.** Layouts use start/end instead of left/right, so Arabic mirrors without separate screens. Amounts stay left-to-right, with Western digits unless Arabic-Indic digits are chosen in Settings.
 
 ## Getting started
 
@@ -129,7 +131,7 @@ Issues and pull requests are welcome. Before opening a pull request, please run 
 - Every new piece of text needs an entry in both `src/i18n/locales/en.json` and `ar.json`.
 - Use colours from `src/theme/tokens.ts`, never hardcoded values.
 
-The app identifier is `com.aragabz.pem` for both iOS and Android. If you publish your own build, change it in `app.json`.
+The app identifier is `com.aragabz.neklarn` for both iOS and Android. If you publish your own build, change it in `app.json`.
 
 ## License
 

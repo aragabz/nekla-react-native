@@ -1,6 +1,6 @@
 import type { Category, Transaction } from '@/db/types';
 
-import { budgetAlerts, crossedLevel } from '../budgetAlerts';
+import { alertKey, budgetAlerts, crossedLevel, unsentAlerts } from '../budgetAlerts';
 
 describe('crossedLevel', () => {
   it('reports nothing below 80%', () => {
@@ -27,10 +27,18 @@ describe('budgetAlerts', () => {
     type: 'expense',
     amount,
     categoryId,
+    accountId: 'acc_cash',
     note: '',
     date,
+    createdAt: date,
+    recurringId: null,
+    transferId: null,
   });
-  const state = { budgets: [{ categoryId: 'food', monthlyLimit: 10000 }], overallBudget: 50000, categories: [food] };
+  const state = {
+    budgets: [{ categoryId: 'food', monthlyLimit: 10000, alertsOn: true }],
+    overallBudget: 50000,
+    categories: [food],
+  };
 
   it('lists the category budget that was just reached', () => {
     const before = [tx('a', 7000)];
@@ -44,5 +52,26 @@ describe('budgetAlerts', () => {
   it('ignores spending in other months', () => {
     const lastMonth = new Date(2026, 9, 20).getTime();
     expect(budgetAlerts([], [tx('a', 60000, lastMonth)], state, now)).toEqual([]);
+  });
+  it('skips a category budget with alerts off', () => {
+    const quiet = { ...state, budgets: [{ categoryId: 'food', monthlyLimit: 10000, alertsOn: false }] };
+    expect(budgetAlerts([], [tx('a', 10000)], quiet, now)).toEqual([]);
+  });
+});
+
+describe('unsentAlerts', () => {
+  const now = new Date(2026, 10, 16, 12).getTime();
+  const alert = { category: null, level: 0.8 as const, spent: 8000, limit: 10000 };
+
+  it('sends each level once a month', () => {
+    const first = unsentAlerts([alert], [], now);
+    expect(first.toSend).toEqual([alert]);
+    expect(unsentAlerts([alert], first.record, now).toSend).toEqual([]);
+  });
+  it('forgets other months', () => {
+    const lastMonth = new Date(2026, 9, 20).getTime();
+    const { toSend, record } = unsentAlerts([alert], [alertKey(alert, lastMonth)], now);
+    expect(toSend).toEqual([alert]);
+    expect(record).toEqual([alertKey(alert, now)]);
   });
 });

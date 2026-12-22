@@ -8,7 +8,7 @@
     "scheme": "personalexpensemanager",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.aragabz.pem"
+      "bundleIdentifier": "com.aragabz.neklarn"
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +17,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.aragabz.pem"
+      "package": "com.aragabz.neklarn"
     },
     "web": {
       "output": "server",

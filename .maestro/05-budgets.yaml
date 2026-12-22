@@ -1,16 +1,25 @@
-# Category budget: add, see it over budget, remove. Only expense categories are offered.
-appId: com.aragabz.pem
+# The overall budget card, then a category budget: add, see it over budget, remove.
+appId: com.aragabz.neklarn
 ---
-- openLink: personalexpensemanager://budget
+- openLink: personalexpensemanager://budgets
+- assertVisible: "All spending"
+- assertVisible: ".*left of .*EGP.15,000.* in .*"
+- tapOn: "Add budget"
+- assertVisible: "New budget"
+# Only expense categories are offered.
 - assertNotVisible: "Salary"
 - tapOn: "Bills"
 - tapOn: "5"
 - tapOn: "0"
 - tapOn: "0"
-- tapOn: "Save"
-- openLink: personalexpensemanager://budgets
-- assertVisible: ".*Over by EGP.400.*"
-- tapOn: ".*Bills.*"
+- tapOn: "Save budget"
+# A budget that alerts asks for notification permission the first time.
+- tapOn:
+    text: "Allow"
+    optional: true
+- assertVisible: ".*Over by .*EGP.400.*"
+- tapOn: "Bills"
+- assertVisible: "Category budget"
 - scrollUntilVisible:
     element: "Remove budget"
 - tapOn: "Remove budget"

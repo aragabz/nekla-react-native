@@ -1,8 +1,10 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+
+import { AccountChips } from '@/components/AccountChips';
 
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
@@ -17,16 +19,15 @@ import { RadioRow } from '@/components/RadioRow';
 import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { Txt } from '@/components/Txt';
-import type { Frequency, TransactionType } from '@/db/types';
+import { NOTE_MAX_LENGTH, type Frequency, type TransactionType } from '@/db/types';
 import { notifyBudgetChanges } from '@/lib/alerts';
 import { entryToMinor, minorToEntry, pressKey } from '@/lib/amountEntry';
 import { useDateFormat } from '@/lib/dates';
 import { useGoBack } from '@/lib/navigation';
-import { useData } from '@/stores/data';
+import { refreshDailyReminder } from '@/lib/notifications';
+import { activeAccounts, useData } from '@/stores/data';
 import { useSettings } from '@/stores/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-
-const NOTE_MAX_LENGTH = 80;
 
 type Repeat = 'never' | Frequency;
 const REPEATS: Repeat[] = ['never', 'weekly', 'monthly', 'yearly'];
@@ -68,32 +69,42 @@ function withDay(current: number, picked: Date): number {
 /** Adds a transaction, or edits the one named by the `id` param. */
 export default function Add() {
   const { t } = useTranslation();
+  const router = useRouter();
   const goBack = useGoBack();
   const format = useDateFormat();
   const { colors, name: themeName } = useTheme();
   const language = useSettings((s) => s.language);
+  const lastAccountId = useSettings((s) => s.lastAccountId);
   const { id } = useLocalSearchParams<{ id?: string }>();
 
   const categories = useData((s) => s.categories);
+  const accounts = useData((s) => s.accounts);
   const existing = useData((s) => (id ? s.transactions.find((tx) => tx.id === id) : undefined));
   const addTransaction = useData((s) => s.addTransaction);
   const updateTransaction = useData((s) => s.updateTransaction);
-  const removeTransaction = useData((s) => s.removeTransaction);
-  const addRecurring = useData((s) => s.addRecurring);
+
+  const active = activeAccounts(accounts);
+  // A new transaction starts on the last-used active account.
+  const startAccount = existing?.accountId ?? active.find((a) => a.id === lastAccountId)?.id ?? active[0]?.id ?? null;
 
   const [type, setType] = useState<TransactionType>(existing?.type ?? 'expense');
   const [entry, setEntry] = useState(() => minorToEntry(existing?.amount ?? 0));
   const [categoryId, setCategoryId] = useState<string | null>(existing?.categoryId ?? null);
+  const [accountId, setAccountId] = useState<string | null>(startAccount);
   const [note, setNote] = useState(existing?.note ?? '');
   const [date, setDate] = useState(() => existing?.date ?? Date.now());
   const [repeat, setRepeat] = useState<Repeat>('never');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [repeatOpen, setRepeatOpen] = useState(false);
+  // Stays set after a successful save, so a second tap before the screen closes cannot save again.
+  const saved = useRef(false);
 
   const isEdit = existing != null;
   const isIncome = type === 'income';
   const amount = entryToMinor(entry);
   const choices = categories.filter((c) => c.kind === type);
+  // Archived accounts can't take new transactions, but one being edited keeps its account in the list.
+  const accountChoices = accounts.filter((a) => !a.archived || a.id === existing?.accountId);
 
   const changeType = (next: TransactionType) => {
     setType(next);
@@ -102,33 +113,20 @@ export default function Add() {
   };
 
   const save = () => {
-    if (amount <= 0) return;
+    if (amount <= 0 || accountId == null || saved.current) return;
+    saved.current = true;
     const before = useData.getState().transactions;
-    const input = { type, amount, categoryId, note: note.trim(), date };
+    const input = { type, amount, categoryId, accountId, note: note.trim(), date };
     if (existing) {
       updateTransaction(existing.id, input);
     } else {
-      addTransaction(input);
-      // This transaction is the first occurrence; the rule adds the following ones.
-      if (repeat !== 'never') addRecurring({ ...input, frequency: repeat, startDate: date, runs: 1 });
+      // A repeat's first occurrence is this transaction; the rule adds the following ones.
+      addTransaction(input, repeat === 'never' ? undefined : repeat);
+      useSettings.getState().setLastAccountId(accountId);
+      void refreshDailyReminder().catch(() => undefined);
     }
     notifyBudgetChanges(before);
     goBack();
-  };
-
-  const confirmDelete = () => {
-    if (!existing) return;
-    Alert.alert(t('add.deleteTitle'), t('add.deleteBody'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.delete'),
-        style: 'destructive',
-        onPress: () => {
-          removeTransaction(existing.id);
-          goBack();
-        },
-      },
-    ]);
   };
 
   const openDatePicker = () => {
@@ -150,10 +148,14 @@ export default function Add() {
       footer={
         // The keypad stays pinned with the save button, so every key is reachable without scrolling.
         <View style={styles.footer}>
-          <Keypad deleteLabel={t('add.keyDelete')} onKey={(key) => setEntry(pressKey(entry, key))} />
+          <Keypad
+            deleteLabel={t('add.keyDelete')}
+            pointLabel={t('add.keyPoint')}
+            onKey={(key) => setEntry(pressKey(entry, key))}
+          />
           <Button
             label={t(isEdit ? 'add.saveChanges' : isIncome ? 'add.saveIncome' : 'add.saveExpense')}
-            disabled={amount <= 0}
+            disabled={amount <= 0 || accountId == null}
             onPress={save}
           />
         </View>
@@ -161,14 +163,7 @@ export default function Add() {
       <Header
         size="compact"
         title={t(isEdit ? 'add.titleEdit' : isIncome ? 'add.titleIncome' : 'add.titleExpense')}
-        action={
-          <View style={styles.actions}>
-            {isEdit ? (
-              <IconButton icon="trash" label={t('add.delete')} tint={colors.warn} onPress={confirmDelete} />
-            ) : null}
-            <IconButton icon="close" label={t('common.cancel')} onPress={goBack} />
-          </View>
-        }
+        action={<IconButton icon="close" label={t('common.cancel')} onPress={goBack} />}
       />
 
       <SegmentedControl<TransactionType>
@@ -182,19 +177,32 @@ export default function Add() {
 
       <AmountEntry entry={entry} />
 
-      {choices.length > 0 ? (
-        <View style={styles.group}>
-          <Txt variant="label" color="muted">
-            {t('budgets.category')}
+      <View style={styles.group}>
+        <View style={styles.labelRow}>
+          <Txt variant="label" color="muted" style={styles.flex}>
+            {t('add.category')}
           </Txt>
-          <CategoryPicker
-            horizontal
-            categories={choices}
-            selectedId={categoryId}
-            onSelect={(next) => setCategoryId(next === categoryId ? null : next)}
-          />
+          <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/settings/categories')}>
+            <Txt variant="label" weight="semibold">
+              {t('add.manageCategories')}
+            </Txt>
+          </Pressable>
         </View>
-      ) : null}
+        <CategoryPicker
+          horizontal
+          categories={choices}
+          selectedId={categoryId}
+          // The category is optional: tapping the selected one clears it.
+          onSelect={(next) => setCategoryId(next === categoryId ? null : next)}
+        />
+      </View>
+
+      <View style={styles.group}>
+        <Txt variant="label" color="muted">
+          {t(isIncome ? 'add.receivedIn' : 'add.paidFrom')}
+        </Txt>
+        <AccountChips accounts={accountChoices} selectedId={accountId} onPress={(account) => setAccountId(account.id)} />
+      </View>
 
       <Input
         value={note}
@@ -261,7 +269,8 @@ export default function Add() {
 const styles = StyleSheet.create({
   content: { gap: 16 },
   footer: { gap: 12 },
-  actions: { flexDirection: 'row', gap: 8 },
+  labelRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  flex: { flex: 1 },
   group: { gap: 8 },
   pair: { flexDirection: 'row', gap: 12 },
   field: { flex: 1 },

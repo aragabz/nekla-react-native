@@ -1,0 +1,40 @@
+# Currency, a new income category, theme, then Delete all data back to onboarding.
+appId: com.aragabz.neklarn
+---
+- openLink: personalexpensemanager://settings
+- tapOn: ".*Currency.*"
+- tapOn: ".*British Pound.*"
+- assertVisible: ".*GBP.15,000.*"
+- tapOn: ".*Currency.*"
+- tapOn: ".*Egyptian Pound.*"
+- assertVisible: ".*EGP.15,000.*"
+- tapOn: "Categories"
+- assertVisible: "Food"
+- tapOn: "Income"
+- assertVisible: "Salary"
+- assertNotVisible: "Food"
+- tapOn: "Add category"
+- tapOn: "For example, Coffee"
+- inputText: "Bonus"
+- hideKeyboard
+- tapOn: "Save"
+- assertVisible: "Bonus"
+- tapOn: "Bonus"
+- scrollUntilVisible:
+    element: "Delete category"
+- tapOn: "Delete category"
+- assertVisible: "No transactions use this category."
+- tapOn:
+    text: "Delete category"
+    below: "No transactions use this category."
+- assertNotVisible: "Bonus"
+- openLink: personalexpensemanager://settings
+- tapOn: "Dark"
+- tapOn: "System"
+# Delete all data starts over, like a fresh install.
+- scrollUntilVisible:
+    element: "Delete all data"
+- tapOn: "Delete all data"
+- assertVisible: "Delete all data?"
+- tapOn: "Delete everything"
+- assertVisible: "Know where your money goes."

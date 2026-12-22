@@ -12,10 +12,12 @@ type BottomSheetProps = {
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
+  /** Shows the Done button under the content. Sheets with their own buttons turn it off. */
+  showDone?: boolean;
 };
 
 /** A sheet that rises over the screen with a Done button. Tapping outside closes it too. */
-export function BottomSheet({ visible, onClose, children }: BottomSheetProps) {
+export function BottomSheet({ visible, onClose, children, showDone = true }: BottomSheetProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -27,9 +29,11 @@ export function BottomSheet({ visible, onClose, children }: BottomSheetProps) {
         style={[styles.backdrop, { backgroundColor: colors.scrim }]}
         onPress={onClose}
       />
-      <View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: Math.max(insets.bottom, 16) }]}>
+      <View
+        accessibilityViewIsModal
+        style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: Math.max(insets.bottom, 16) }]}>
         {children}
-        <Button label={t('common.done')} onPress={onClose} />
+        {showDone ? <Button label={t('common.done')} onPress={onClose} /> : null}
       </View>
     </Modal>
   );

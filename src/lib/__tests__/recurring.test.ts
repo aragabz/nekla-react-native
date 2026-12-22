@@ -10,6 +10,7 @@ function rule(overrides: Partial<Recurring>): Recurring {
     type: 'expense',
     amount: 1000,
     categoryId: null,
+    accountId: 'acc_cash',
     note: '',
     frequency: 'monthly',
     startDate: at(2026, 1, 31),
