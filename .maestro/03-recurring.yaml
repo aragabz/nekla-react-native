@@ -1,16 +1,26 @@
 # A monthly repeat is created with the transaction and can be stopped in Settings.
 appId: com.aragabz.neklarn
 ---
-- openLink: personalexpensemanager://add
+- runFlow:
+    file: helpers/open-link.yaml
+    env:
+      LINK: neklarn://add
 - tapOn: "9"
 - tapOn: "0"
 - tapOn: "0"
-- tapOn: "Bills"
+- tapOn: ".*Bills.*"
+# On short screens the field is below the pinned keypad: scroll the area above it.
+- swipe:
+    start: 50%, 45%
+    end: 50%, 20%
 - tapOn: "Repeat: Never"
 - tapOn: "Monthly"
 - assertVisible: "Repeat: Monthly"
 - tapOn: "Save expense"
-- openLink: personalexpensemanager://settings/recurring
+- runFlow:
+    file: helpers/open-link.yaml
+    env:
+      LINK: neklarn://settings/recurring
 - assertVisible: ".*Monthly · next.*"
 - assertVisible: ".*EGP.900.*"
 - tapOn: ".*Monthly · next.*"
@@ -18,6 +28,9 @@ appId: com.aragabz.neklarn
 - tapOn: "Stop repeating"
 - assertVisible: "Nothing repeats yet"
 # The transaction that was already added is kept.
-- openLink: personalexpensemanager://activity
-- assertVisible: "Bills"
+- runFlow:
+    file: helpers/open-link.yaml
+    env:
+      LINK: neklarn://activity
+- assertVisible: ".*Bills.*"
 - assertVisible: ".*EGP.900.*"

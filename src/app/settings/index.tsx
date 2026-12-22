@@ -177,14 +177,14 @@ export default function Settings() {
         category: categoryName,
         account: accountName,
       });
-      await shareTextFile('expenses', 'csv', csv, t('settings.export'));
+      await shareTextFile('nekla', 'csv', csv, t('settings.export'));
       showToast(t('settings.exported', { count: transactions.length, n: f.integer(transactions.length) }));
     });
 
   const backUp = () =>
     run(t('settings.backupFailed'), async () => {
       // Read from the database, not the screen state, so the file holds exactly what is stored.
-      await shareTextFile('expense-backup', 'json', buildBackup(getSnapshot(), currency), t('settings.backup'));
+      await shareTextFile('nekla-backup', 'json', buildBackup(getSnapshot(), currency), t('settings.backup'));
     });
 
   const restore = async () => {

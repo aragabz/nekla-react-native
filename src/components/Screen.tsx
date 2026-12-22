@@ -29,6 +29,8 @@ export function Screen({ children, scroll = true, footer, contentStyle }: Screen
       {scroll ? (
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          // Number pads on iOS have no Done key; scrolling closes the keyboard.
+          keyboardDismissMode="on-drag"
           automaticallyAdjustKeyboardInsets
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[padding, styles.scrollContent, contentStyle]}>

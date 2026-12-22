@@ -167,7 +167,7 @@ export default function Reports() {
         t,
         f,
         format,
-        'expenses',
+        'nekla',
       );
       if (!written) showToast(t('pdf.nothingToExport'));
     } catch {

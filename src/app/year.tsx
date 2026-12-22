@@ -98,7 +98,7 @@ export default function YearInReview() {
         t,
         f,
         format,
-        'expenses',
+        'nekla',
       );
       if (!written) showToast(t('pdf.nothingToExport'));
     } catch {

@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
   key: {
     flex: 1,
-    height: 52,
+    height: 48,
     borderRadius: radius.input,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',

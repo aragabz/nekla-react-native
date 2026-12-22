@@ -1,14 +1,14 @@
-# Expense Manager
+# Nekla
 
-A private, offline expense tracker for iOS and Android. Log spending in a few taps, set budgets, and see where your money goes. Everything stays on your phone: no account, no server, no tracking.
+Nekla (نكلة, the old Egyptian small coin) is a private, offline expense tracker for iOS and Android. Log spending in a few taps, set budgets, and see where your money goes. Everything stays on your phone: no account, no server, no tracking.
 
-Built with Expo and React Native, in English and Arabic (right-to-left), with light and dark themes.
+A React Native port of the Nekla Android app, built with Expo, in English and Arabic (right-to-left), with light and dark themes.
 
 <p align="center">
-  <img src="docs/screenshots/dark-home.jpg" width="200" alt="Home screen: spending this month, budget progress, income, amount left to spend and recent transactions" />
-  <img src="docs/screenshots/dark-add.jpg" width="200" alt="Add expense screen with an amount keypad and category picker" />
-  <img src="docs/screenshots/dark-reports.jpg" width="200" alt="Reports screen with total spent, a monthly trend chart and a breakdown by category" />
-  <img src="docs/screenshots/dark-budgets.jpg" width="200" alt="Budgets screen showing the monthly budget and a category that is over its limit" />
+  <img src="docs/screenshots/dark-home.jpg" width="200" alt="Home screen: spending this month, budget progress, income, amount left to spend, account balances and recent transactions" />
+  <img src="docs/screenshots/dark-add.jpg" width="200" alt="Add expense screen with an amount keypad, category picker and the account it was paid from" />
+  <img src="docs/screenshots/dark-reports.jpg" width="200" alt="Reports screen with total spent, a six-month trend chart and a breakdown by category" />
+  <img src="docs/screenshots/dark-budgets.jpg" width="200" alt="Budgets screen with the All spending card and category budgets, one of them over its limit" />
 </p>
 
 ## Features
@@ -41,15 +41,23 @@ Built with Expo and React Native, in English and Arabic (right-to-left), with li
 <p>
   <img src="docs/screenshots/arabic-home.jpg" width="200" alt="Home screen in Arabic with a mirrored layout" />
   <img src="docs/screenshots/arabic-add.jpg" width="200" alt="Add expense screen in Arabic" />
-  <img src="docs/screenshots/arabic-activity.jpg" width="200" alt="Activity screen in Arabic with filter chips" />
+  <img src="docs/screenshots/arabic-activity.jpg" width="200" alt="Transactions screen in Arabic with filter chips" />
 </p>
 
-### Onboarding, activity and settings
+### Accounts, transfers and Year in review
+
+<p>
+  <img src="docs/screenshots/dark-accounts.jpg" width="200" alt="Accounts screen with the total balance, each account and a recent transfer with its fee" />
+  <img src="docs/screenshots/dark-transfer.jpg" width="200" alt="Transfer screen moving money from Cash to the bank card" />
+  <img src="docs/screenshots/dark-year.jpg" width="200" alt="Year in review with spending, income, savings and a bar for each month" />
+</p>
+
+### Onboarding, transactions and settings
 
 <p>
   <img src="docs/screenshots/dark-welcome.jpg" width="200" alt="Welcome screen with language choice" />
   <img src="docs/screenshots/dark-currency.jpg" width="200" alt="Choose your currency during onboarding" />
-  <img src="docs/screenshots/dark-activity.jpg" width="200" alt="Activity screen with search and filters" />
+  <img src="docs/screenshots/dark-activity.jpg" width="200" alt="Transactions screen with search, month and filters" />
 </p>
 <p>
   <img src="docs/screenshots/dark-settings.jpg" width="200" alt="Settings screen" />

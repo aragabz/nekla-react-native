@@ -1,0 +1,11 @@
+# Opens ${LINK}. iOS asks "Open in “Nekla”?" for links, so confirm it there.
+appId: com.aragabz.neklarn
+---
+- openLink: ${LINK}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Open"
+          optional: true

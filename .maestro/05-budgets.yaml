@@ -1,14 +1,17 @@
 # The overall budget card, then a category budget: add, see it over budget, remove.
 appId: com.aragabz.neklarn
 ---
-- openLink: personalexpensemanager://budgets
-- assertVisible: "All spending"
+- runFlow:
+    file: helpers/open-link.yaml
+    env:
+      LINK: neklarn://budgets
+- assertVisible: ".*All spending.*"
 - assertVisible: ".*left of .*EGP.15,000.* in .*"
 - tapOn: "Add budget"
 - assertVisible: "New budget"
 # Only expense categories are offered.
-- assertNotVisible: "Salary"
-- tapOn: "Bills"
+- assertNotVisible: ".*Salary.*"
+- tapOn: ".*Bills.*"
 - tapOn: "5"
 - tapOn: "0"
 - tapOn: "0"
@@ -18,9 +21,10 @@ appId: com.aragabz.neklarn
     text: "Allow"
     optional: true
 - assertVisible: ".*Over by .*EGP.400.*"
-- tapOn: "Bills"
+- tapOn: ".*Bills.*"
 - assertVisible: "Category budget"
 - scrollUntilVisible:
     element: "Remove budget"
+    centerElement: true
 - tapOn: "Remove budget"
 - assertVisible: "No category budgets yet"

@@ -15,13 +15,14 @@ type MoneyFieldProps = {
   accessibilityLabel: string;
   /** Accepts a leading minus (an overdrawn account balance). */
   allowNegative?: boolean;
+  testID?: string;
 };
 
 /**
  * A typed amount: the currency label first, always left to right. Whatever the keyboard sends goes through
  * `sanitizeEntry`, so Arabic-Indic digits and `٫` work and the keypad's limits apply.
  */
-export function MoneyField({ value, onChange, accessibilityLabel, allowNegative = false }: MoneyFieldProps) {
+export function MoneyField({ value, onChange, accessibilityLabel, allowNegative = false, testID }: MoneyFieldProps) {
   const { colors } = useTheme();
   const f = useFormatter();
   return (
@@ -36,6 +37,7 @@ export function MoneyField({ value, onChange, accessibilityLabel, allowNegative 
         placeholderTextColor={colors.muted}
         keyboardType={allowNegative ? 'numbers-and-punctuation' : 'decimal-pad'}
         accessibilityLabel={accessibilityLabel}
+        testID={testID}
         style={[styles.input, { color: colors.text, fontFamily: numberFont('medium') }]}
       />
     </View>

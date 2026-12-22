@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Expense Manager",
-    "slug": "personal-expense-manager",
+    "name": "Nekla",
+    "slug": "neklarn",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "personalexpensemanager",
+    "scheme": "neklarn",
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.aragabz.neklarn"

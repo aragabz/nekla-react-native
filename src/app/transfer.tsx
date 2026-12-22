@@ -227,7 +227,7 @@ export default function TransferScreen() {
         <Txt variant="label" color="muted">
           {t('transfer.fee')}
         </Txt>
-        <MoneyField value={fee} onChange={setFee} accessibilityLabel={t('transfer.fee')} />
+        <MoneyField value={fee} onChange={setFee} accessibilityLabel={t('transfer.fee')} testID="transfer-fee" />
         <Txt variant="caption" color="muted">
           {t('transfer.feeHint')}
         </Txt>

@@ -1,7 +1,10 @@
 # Expense and income with categories and accounts, detail, edit, search, filter, delete.
 appId: com.aragabz.neklarn
 ---
-- openLink: personalexpensemanager://add
+- runFlow:
+    file: helpers/open-link.yaml
+    env:
+      LINK: neklarn://add
 - assertVisible: "Add expense"
 - tapOn: "5"
 - tapOn: "0"
@@ -9,29 +12,35 @@ appId: com.aragabz.neklarn
 - tapOn: "2"
 - tapOn: "5"
 - assertVisible: "EGP.50.25"
-- tapOn: "Food"
+- tapOn: ".*Food.*"
 - assertVisible: "Paid from"
-- tapOn: "Bank card"
+- tapOn: ".*Bank card.*"
 - tapOn: "Add a note"
-- inputText: "Lunch"
-- hideKeyboard
+- inputText: ".*Lunch.*"
+- pressKey: Enter
 - tapOn: "Save expense"
-- openLink: personalexpensemanager://activity
+- runFlow:
+    file: helpers/open-link.yaml
+    env:
+      LINK: neklarn://activity
 - assertVisible: "Transactions"
 - assertVisible: ".*Food · Bank card.*"
 - assertVisible: ".*EGP.50.25.*"
 # Detail, then edit
-- tapOn: "Lunch"
+- tapOn: ".*Lunch.*"
 - assertVisible: "Transaction"
-- assertVisible: "Bank card"
+- assertVisible: ".*Bank card.*"
 - tapOn: "Edit"
 - assertVisible: "Edit transaction"
 - tapOn: "Delete last digit"
 - tapOn: "Save changes"
 - assertVisible: ".*EGP.50.20.*"
-- back
+- tapOn: "Back"
 # Income has its own categories and is "Received in" an account
-- openLink: personalexpensemanager://add
+- runFlow:
+    file: helpers/open-link.yaml
+    env:
+      LINK: neklarn://add
 - assertVisible: "Add expense"
 - waitForAnimationToEnd
 # "Income" also appears on the screen underneath, so pick the one beside "Expense".
@@ -41,14 +50,17 @@ appId: com.aragabz.neklarn
 - waitForAnimationToEnd
 - assertVisible: "Add income"
 - assertVisible: "Received in"
-- assertNotVisible: "Food"
-- tapOn: "Salary"
+- assertNotVisible: ".*Food.*"
+- tapOn: ".*Salary.*"
 - tapOn: "1"
 - tapOn: "0"
 - tapOn: "0"
 - tapOn: "0"
 - tapOn: "Save income"
-- openLink: personalexpensemanager://activity
+- runFlow:
+    file: helpers/open-link.yaml
+    env:
+      LINK: neklarn://activity
 - assertVisible: ".*\\+EGP.1,000.*"
 # Search and filter
 - tapOn: "Search"
@@ -56,19 +68,20 @@ appId: com.aragabz.neklarn
 - assertVisible: "No matching transactions"
 - eraseText: 3
 - inputText: "lun"
-- assertVisible: "Lunch"
-- assertNotVisible: "Salary"
+- assertVisible: ".*Lunch.*"
+- assertNotVisible: ".*Salary.*"
 - eraseText: 3
-- hideKeyboard
-- tapOn: "Income"
-- assertNotVisible: "Lunch"
+- pressKey: Enter
+- tapOn: "Expenses"
+- assertNotVisible: ".*Salary.*"
+- assertVisible: ".*Lunch.*"
 - tapOn: "All"
 # Delete the income
-- tapOn: "Salary"
+- tapOn: ".*Salary.*"
 - tapOn: "Delete transaction"
 - assertVisible: "Delete this transaction?"
 - tapOn:
     text: "Delete transaction"
     below: "Delete this transaction?"
-- assertNotVisible: "Salary"
-- assertVisible: "Lunch"
+- assertNotVisible: ".*Salary.*"
+- assertVisible: ".*Lunch.*"

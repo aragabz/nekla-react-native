@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Expense Manager",
+    "appName": "Nekla",
     "back": "Back",
     "save": "Save",
     "cancel": "Cancel",
@@ -291,7 +291,7 @@
   },
   "pdf": {
     "export": "Export PDF",
-    "title": "Expense Manager report",
+    "title": "Nekla report",
     "exported": "Exported on {{date}}",
     "spent": "Spent",
     "income": "Income",
@@ -478,9 +478,9 @@
     "alertsChannel": "When spending reaches 80% or 100% of a budget"
   },
   "lock": {
-    "title": "Unlock Expense Manager",
+    "title": "Unlock Nekla",
     "body": "Use Face ID, your fingerprint or your device passcode.",
     "unlock": "Unlock",
-    "prompt": "Unlock Expense Manager"
+    "prompt": "Unlock Nekla"
   }
 }

@@ -1,13 +1,16 @@
 # A new account named after its type, a transfer with a fee, deleting it, and archiving the account.
 appId: com.aragabz.neklarn
 ---
-- openLink: personalexpensemanager://accounts
+- runFlow:
+    file: helpers/open-link.yaml
+    env:
+      LINK: neklarn://accounts
 - assertVisible: "Total balance"
 - assertVisible: "Across 4 accounts"
 - tapOn: "Add account"
 - assertVisible: "New account"
 - tapOn: "Mobile wallet"
-- assertVisible: "Mobile wallet 2"
+- assertVisible: ".*Mobile wallet 2.*"
 - scrollUntilVisible:
     element: "Add account"
     direction: DOWN
@@ -20,11 +23,22 @@ appId: com.aragabz.neklarn
 - assertVisible: "Transfer"
 - tapOn: "1,000"
 - assertVisible: ".*more than the balance of Cash.*"
-- tapOn: "Transfer fee (optional)"
+# Scroll first: on short screens the fee field is under the pinned Transfer button.
+# Start mid-screen: a swipe that starts on that button would press it.
+- swipe:
+    start: 50%, 55%
+    end: 50%, 25%
+- tapOn:
+    id: "transfer-fee"
 - inputText: "10"
-- hideKeyboard
-- scrollUntilVisible:
-    element: "After the transfer"
+# Scrolling closes the number pad.
+- swipe:
+    start: 50%, 55%
+    end: 50%, 15%
+- swipe:
+    start: 50%, 55%
+    end: 50%, 15%
+- assertVisible: "After the transfer"
 - tapOn:
     text: "Transfer"
     index: -1
@@ -32,7 +46,10 @@ appId: com.aragabz.neklarn
 - assertVisible: ".*Cash → Bank card.*"
 - assertVisible: ".*Fee .*EGP.10.*"
 # The fee is a Bills expense that only the transfer can change.
-- openLink: personalexpensemanager://activity
+- runFlow:
+    file: helpers/open-link.yaml
+    env:
+      LINK: neklarn://activity
 - tapOn: ".*Bills · Cash.*"
 - assertVisible: ".*fee of a transfer.*"
 - tapOn: "Open transfer"
@@ -42,12 +59,17 @@ appId: com.aragabz.neklarn
 - tapOn:
     text: "Delete transfer"
     below: "Delete this transfer?"
-- openLink: personalexpensemanager://accounts
+- runFlow:
+    file: helpers/open-link.yaml
+    env:
+      LINK: neklarn://accounts
 - assertNotVisible: "Recent transfers"
 # Archive the new account
-- tapOn: "Mobile wallet 2"
+- tapOn: ".*Mobile wallet 2.*"
 - scrollUntilVisible:
     element: "Archive account"
+    centerElement: true
 - tapOn: "Archive account"
-- assertVisible: "Archived"
 - assertVisible: "Across 4 accounts"
+- scrollUntilVisible:
+    element: "Archived"

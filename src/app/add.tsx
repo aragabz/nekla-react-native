@@ -267,7 +267,7 @@ export default function Add() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 16 },
+  content: { gap: 12 },
   footer: { gap: 12 },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1 },
